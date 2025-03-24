@@ -1,0 +1,19 @@
+# Ignore model directory
+model/
+
+# Ignore uploaded images inside static/uploads
+static/uploads/
+
+# Ignore common Python files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Ignore virtual environments
+venv/
+.env/
+
+# Ignore logs and temp files
+*.log
+*.tmp

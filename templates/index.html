@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rice Quality Prediction</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .fade-in {
+        animation: fadeIn 0.5s ease-out forwards;
+      }
+
+      .transition-all {
+        transition: all 0.3s ease;
+      }
+
+      .table-row-hover:hover {
+        background-color: #f8fafc;
+        transform: scale(1.01);
+      }
+
+      .nav-link {
+        position: relative;
+      }
+
+      .nav-link::after {
+        content: "";
+        position: absolute;
+        width: 0;
+        height: 2px;
+        bottom: -4px;
+        left: 0;
+        background-color: #ffffff;
+        transition: width 0.3s ease;
+      }
+
+      .nav-link:hover::after {
+        width: 100%;
+      }
+
+      .drag-over {
+        border-color: #6366f1 !important;
+        background-color: #eef2ff !important;
+      }
+    </style>
+  </head>
+  <body class="bg-slate-50 min-h-screen">
+    <!-- Navbar -->
+    <nav class="bg-indigo-600 shadow-lg">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+          <div class="flex items-center space-x-4">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-8 w-8 text-white"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"
+              ></path>
+              <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+            </svg>
+            <span class="text-white font-semibold text-xl"
+              >Rice Quality Prediction</span
+            >
+          </div>
+          <div class="hidden md:flex space-x-8">
+            <a href="#" class="text-white hover:text-gray-200 nav-link"
+              >Dashboard</a
+            >
+            <a href="#" class="text-white hover:text-gray-200 nav-link"
+              >Analysis</a
+            >
+            <a href="#" class="text-white hover:text-gray-200 nav-link"
+              >History</a
+            >
+          </div>
+          <div class="md:hidden">
+            <button
+              id="menuButton"
+              class="text-white hover:text-gray-200 focus:outline-none"
+            >
+              <svg
+                class="h-6 w-6"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 6h16M4 12h16M4 18h16"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- Mobile menu -->
+      <div id="mobileMenu" class="hidden md:hidden bg-indigo-700 pb-4 px-4">
+        <a
+          href="#"
+          class="block text-white py-2 hover:bg-indigo-800 rounded px-2 transition-all"
+          >Dashboard</a
+        >
+        <a
+          href="#"
+          class="block text-white py-2 hover:bg-indigo-800 rounded px-2 transition-all"
+          >Analysis</a
+        >
+        <a
+          href="#"
+          class="block text-white py-2 hover:bg-indigo-800 rounded px-2 transition-all"
+          >History</a
+        >
+      </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-8 max-w-4xl fade-in">
+      <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+        <form id="uploadForm" class="space-y-6" enctype="multipart/form-data">
+          <div class="space-y-2">
+            <label for="image" class="block text-sm font-medium text-gray-700"
+              >Upload Rice Image</label
+            >
+            <div class="flex items-center justify-center w-full">
+              <label
+                id="dropZone"
+                class="w-full flex flex-col items-center px-4 py-6 bg-white rounded-lg border-2 border-dashed border-gray-300 cursor-pointer hover:bg-gray-50 transition-all"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-12 w-12 text-gray-400"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <span id="dropText" class="mt-2 text-base text-gray-600"
+                  >Drop your image here or click to browse</span
+                >
+                <input
+                  type="file"
+                  class="hidden"
+                  id="image"
+                  name="image"
+                  accept="image/*"
+                  required
+                />
+              </label>
+            </div>
+          </div>
+          <button
+            type="submit"
+            class="w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all"
+          >
+            Predict Quality
+          </button>
+        </form>
+      </div>
+
+      <div id="result" class="bg-white rounded-lg shadow-lg p-6 hidden fade-in">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+          <div class="space-y-4">
+            <h4 class="text-xl font-semibold text-gray-800">
+              Prediction Results
+            </h4>
+            <div class="space-y-2">
+              <p class="flex justify-between text-gray-600">
+                <span>Total Grains Detected:</span>
+                <span
+                  id="totalGrains"
+                  class="font-semibold text-gray-800"
+                ></span>
+              </p>
+              <p class="flex justify-between text-gray-600">
+                <span>Average Aspect Ratio:</span>
+                <span id="averageAR" class="font-semibold text-gray-800"></span>
+              </p>
+              <p class="flex justify-between text-gray-600">
+                <span>Shape Classification:</span>
+                <span
+                  id="shapeClassification"
+                  class="font-semibold text-gray-800"
+                ></span>
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center justify-center">
+            <img
+              id="uploadedImage"
+              class="max-w-full h-auto rounded-lg shadow hidden"
+              alt="Uploaded rice sample"
+            />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <h5 class="text-lg font-semibold text-gray-800 mb-4">
+            Individual Grain Predictions
+          </h5>
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                >
+                  Grain ID
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                >
+                  Aspect Ratio
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                >
+                  Shape
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                >
+                  Predicted Category
+                </th>
+              </tr>
+            </thead>
+            <tbody
+              id="predictionTable"
+              class="bg-white divide-y divide-gray-200"
+            ></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Mobile menu toggle
+      const menuButton = document.getElementById("menuButton");
+      const mobileMenu = document.getElementById("mobileMenu");
+
+      menuButton.addEventListener("click", () => {
+        mobileMenu.classList.toggle("hidden");
+      });
+
+      // Drag and drop functionality
+      const dropZone = document.getElementById("dropZone");
+      const fileInput = document.getElementById("image");
+      const dropText = document.getElementById("dropText");
+
+      function handleFile(file) {
+        if (file && file.type.startsWith("image/")) {
+          fileInput.files = new DataTransfer().files;
+          const dataTransfer = new DataTransfer();
+          dataTransfer.items.add(file);
+          fileInput.files = dataTransfer.files;
+
+          const reader = new FileReader();
+          reader.onload = function (e) {
+            const uploadedImage = document.getElementById("uploadedImage");
+            uploadedImage.src = e.target.result;
+            uploadedImage.classList.remove("hidden");
+            dropText.textContent = file.name;
+          };
+          reader.readAsDataURL(file);
+        } else {
+          alert("Please upload an image file.");
+        }
+      }
+
+      // Prevent default drag behaviors
+      ["dragenter", "dragover", "dragleave", "drop"].forEach((eventName) => {
+        dropZone.addEventListener(eventName, preventDefaults, false);
+        document.body.addEventListener(eventName, preventDefaults, false);
+      });
+
+      function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+
+      // Highlight drop zone when item is dragged over it
+      ["dragenter", "dragover"].forEach((eventName) => {
+        dropZone.addEventListener(eventName, highlight, false);
+      });
+
+      ["dragleave", "drop"].forEach((eventName) => {
+        dropZone.addEventListener(eventName, unhighlight, false);
+      });
+
+      function highlight(e) {
+        dropZone.classList.add("drag-over");
+      }
+
+      function unhighlight(e) {
+        dropZone.classList.remove("drag-over");
+      }
+
+      // Handle dropped files
+      dropZone.addEventListener("drop", handleDrop, false);
+
+      function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const file = dt.files[0];
+        handleFile(file);
+      }
+
+      // Handle clicked files
+      fileInput.addEventListener("change", function (e) {
+        const file = e.target.files[0];
+        if (file) {
+          dropText.textContent = file.name;
+          handleFile(file);
+        }
+      });
+
+      // Form submission
+      document
+        .getElementById("uploadForm")
+        .addEventListener("submit", async function (event) {
+          event.preventDefault();
+          const formData = new FormData();
+          formData.append("image", document.getElementById("image").files[0]);
+
+          try {
+            const response = await fetch("/predictMultiple", {
+              method: "POST",
+              body: formData,
+            });
+
+            const result = await response.json();
+
+            // Update results
+            document.getElementById("totalGrains").textContent =
+              result.total_grains;
+            document.getElementById("averageAR").textContent =
+              result.average_ar.toFixed(2);
+            document.getElementById("shapeClassification").textContent =
+              result.shape_classification;
+
+            // Update table
+            const predictionTable = document.getElementById("predictionTable");
+            predictionTable.innerHTML = "";
+            result.predictions.forEach((pred) => {
+              const row = document.createElement("tr");
+              row.className = "table-row-hover transition-all";
+              row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${
+                          pred.grain_id
+                        }</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${pred.aspect_ratio.toFixed(
+                          2
+                        )}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${
+                          pred.shape
+                        }</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${
+                          pred.predicted_category
+                        }</td>
+                    `;
+              predictionTable.appendChild(row);
+            });
+
+            // Show results
+            document.getElementById("result").classList.remove("hidden");
+            document.getElementById("uploadedImage").src = result.image;
+            document.getElementById("uploadedImage").classList.remove("hidden");
+          } catch (error) {
+            console.error("Error:", error);
+            alert("An error occurred while processing your request.");
+          }
+        });
+    </script>
+  </body>
+</html>
